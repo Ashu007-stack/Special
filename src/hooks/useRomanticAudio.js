@@ -22,27 +22,25 @@ export function useRomanticAudio() {
   useEffect(() => {
     const audio = new Audio(AUDIO_CONFIG.src);
     audio.loop = true;
-    audio.preload = 'metadata';
+    audio.preload = 'auto';
     audioRef.current = audio;
 
-    const handleLoadedMetadata = () => {
-      if (Number.isFinite(audio.duration)) {
+    const syncDuration = () => {
+      if (Number.isFinite(audio.duration) && audio.duration > 0) {
         setDuration(audio.duration);
       }
     };
     const handleTimeUpdate = () => {
       setCurrentTime(audio.currentTime || 0);
+      syncDuration();
     };
     const handlePlay = () => setIsPlaying(true);
     const handlePause = () => setIsPlaying(false);
-    const handleDurationChange = () => {
-      if (Number.isFinite(audio.duration)) {
-        setDuration(audio.duration);
-      }
-    };
 
-    audio.addEventListener('loadedmetadata', handleLoadedMetadata);
-    audio.addEventListener('durationchange', handleDurationChange);
+    audio.addEventListener('loadedmetadata', syncDuration);
+    audio.addEventListener('loadeddata', syncDuration);
+    audio.addEventListener('canplay', syncDuration);
+    audio.addEventListener('durationchange', syncDuration);
     audio.addEventListener('timeupdate', handleTimeUpdate);
     audio.addEventListener('play', handlePlay);
     audio.addEventListener('pause', handlePause);
@@ -51,8 +49,10 @@ export function useRomanticAudio() {
       if (fadeTimerRef.current) {
         clearTimeout(fadeTimerRef.current);
       }
-      audio.removeEventListener('loadedmetadata', handleLoadedMetadata);
-      audio.removeEventListener('durationchange', handleDurationChange);
+      audio.removeEventListener('loadedmetadata', syncDuration);
+      audio.removeEventListener('loadeddata', syncDuration);
+      audio.removeEventListener('canplay', syncDuration);
+      audio.removeEventListener('durationchange', syncDuration);
       audio.removeEventListener('timeupdate', handleTimeUpdate);
       audio.removeEventListener('play', handlePlay);
       audio.removeEventListener('pause', handlePause);
@@ -84,7 +84,7 @@ export function useRomanticAudio() {
     if (!ctxRef.current) {
       const ctx = new AudioCtx();
       const analyser = ctx.createAnalyser();
-      analyser.fftSize = 128;
+      analyser.fftSize = 256;
       analyser.smoothingTimeConstant = 0.78;
       analyser.minDecibels = -88;
       analyser.maxDecibels = -18;

@@ -15,7 +15,7 @@ export function resolveRecipientName() {
 }
 
 export const AUDIO_CONFIG = {
-  src: '/music/romantic-song.mp3',
+  src: `${import.meta.env.BASE_URL}music/romantic-song.mp3`,
   title: 'Yes, I Love You',
   fadeInSeconds: 2.5,
 };

@@ -86,14 +86,16 @@ function AudioWaveformCanvas({ analyserRef, isPlaying, isMuted }) {
       for (let i = 0; i < barCount; i++) {
         let targetNorm = 0.04;
         if (active && freqData) {
-          // Focus on musical bass-to-presence bins (0..44) with balanced curve
+          // Focus on musical bass-to-presence bins (1..48 at fftSize=256) so all bars react vividly
           const normIndex = i / (barCount - 1);
-          const binFloat = Math.pow(normIndex, 1.15) * Math.min(44, freqData.length - 1);
+          const minBin = 1;
+          const maxBin = Math.min(48, freqData.length - 1);
+          const binFloat = minBin + Math.pow(normIndex, 1.12) * (maxBin - minBin);
           const binLow = Math.floor(binFloat);
           const binHigh = Math.min(freqData.length - 1, binLow + 1);
           const frac = binFloat - binLow;
           const rawByte = freqData[binLow] * (1 - frac) + freqData[binHigh] * frac;
-          targetNorm = Math.pow(rawByte / 255, 1.15);
+          targetNorm = Math.pow(rawByte / 255, 1.1);
         } else if (!isPlaying && !isMuted) {
           targetNorm = 0.06;
         }
